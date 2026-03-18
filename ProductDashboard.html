@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mini Mart Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+    <div class="container mt-4">
+        <div class="row">
+
+            <!-- LEFT: FORM -->
+            <div class="col-md-4">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        Add Product
+                    </div>
+                    <div class="card-body">
+                        <form id="productForm">
+                            <div class="mb-3">
+                                <label class="form-label">Product Name</label>
+                                <input type="text" id="name" class="form-control" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Price ($)</label>
+                                <input type="text" id="price" class="form-control" required>
+                            </div>
+    
+                            <div class="mb-3">
+                                <label class="form-label">Image URL</label>
+                                <input type="text" id="image" class="form-control" required>
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100">Save Product</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: TABLE -->
+            <div class="col-md-8">
+                <div class="card shadow">
+                    <div class="card-header bg-dark text-white">
+                        Product List
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-bordered text-center">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Price</th>
+                                    <th>Image</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let editId = null;
+
+        function randomId() {
+            return 'id-' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function getProducts() {
+            return JSON.parse(localStorage.getItem('products')) || [];
+        }
+
+        function saveProducts(products) {
+            localStorage.setItem('products', JSON.stringify(products));
+        }
+
+        function displayProducts() {
+            const products = getProducts();
+            const table = document.getElementById('productTable');
+            table.innerHTML = '';
+
+            products.forEach(p => {
+                table.innerHTML += `
+      <tr>
+        <td>${p.id}</td>
+        <td>${p.name}</td>
+        <td>$${p.price}</td>
+        <td><img src="${p.image}" width="50"></td>
+        <td>
+          <button class="btn btn-warning btn-sm" onclick="editProduct('${p.id}')">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Delete</button>
+        </td>
+      </tr>
+    `;
+            });
+        }
+
+        document.getElementById('productForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value;
+            const price = document.getElementById('price').value;
+            const image = document.getElementById('image').value;
+
+            let products = getProducts();
+
+            if (editId) {
+                products = products.map(p => p.id === editId ? { id: editId, name, price, image } : p);
+                editId = null;
+            } else {
+                products.push({ id: randomId(), name, price, image });
+            }
+
+            saveProducts(products);
+            displayProducts();
+            this.reset();
+        });
+
+        function deleteProduct(id) {
+            let products = getProducts().filter(p => p.id !== id);
+            saveProducts(products);
+            displayProducts();
+        }
+
+        function editProduct(id) {
+            const product = getProducts().find(p => p.id === id);
+            document.getElementById('name').value = product.name;
+            document.getElementById('price').value = product.price;
+            document.getElementById('image').value = product.image;
+            editId = id;
+        }
+
+        displayProducts();
+    </script>
+
+</body>
+
+</html>
